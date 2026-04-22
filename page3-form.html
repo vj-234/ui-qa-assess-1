@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Acme Corp — New Project</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text: #1a1916;
+    --muted: #7a7870;
+    --accent: #2d5be3;
+    --danger: #c0392b;
+    --success: #1e8a4a;
+    --warning: #c07a1a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .container { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+  h1 { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .field { margin-bottom: 22px; }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 7px;
+    color: var(--muted);
+  }
+  .required-star { color: var(--danger); }
+  input[type="text"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 90px; }
+  .char-count { font-size: 12px; color: var(--muted); margin-top: 5px; text-align: right; }
+  .field-hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .field-error { font-size: 12px; color: var(--danger); margin-top: 5px; display: none; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .divider { height: 1px; background: var(--border); margin: 28px 0; }
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .btn-cancel {
+    padding: 11px 22px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-cancel:hover { background: var(--bg); }
+  .btn-save {
+    padding: 11px 28px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    position: relative;
+  }
+  .btn-save:hover { opacity: 0.88; }
+  /* BUG: duplicate save button — two separate elements with same behavior */
+  .btn-save-duplicate {
+    padding: 11px 28px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    opacity: 0.9;
+  }
+
+  /* Toast container */
+  #toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 9999;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 260px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    animation: slideIn 0.2s ease;
+  }
+  .toast-success { background: #e8f5ee; color: var(--success); border: 1px solid #a8d5b8; }
+  .toast-error { background: #fdf0ee; color: var(--danger); border: 1px solid #f5c6c0; }
+  @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  .spinner {
+    display: none;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 4px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Acme Corp</div>
+  <div style="font-size:13px;color:var(--muted)">New Project</div>
+</nav>
+
+<div id="toast-container"></div>
+
+<div class="container">
+  <h1>Create new project</h1>
+  <p class="subtitle">Fill in the details below to set up your project workspace.</p>
+
+  <div class="card">
+    <div class="section-title">Project details</div>
+
+    <div class="field">
+      <!-- BUG 1: Required label text present but asterisk has no aria-label, and field is not actually validated -->
+      <label for="project-name">Project name <span class="required-star">*</span></label>
+      <input type="text" id="project-name" name="project-name" placeholder="e.g. Q3 Website Redesign" maxlength="80" oninput="updateCharCount()" />
+      <div class="char-count" id="char-count">0 / 80</div>
+      <!-- BUG: error element exists but is never shown on empty submit -->
+      <div class="field-error" id="name-error">Project name is required.</div>
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" placeholder="Briefly describe the project goals..."></textarea>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="team">Team <span class="required-star">*</span></label>
+        <select id="team" name="team">
+          <option value="">Select a team</option>
+          <option value="engineering">Engineering</option>
+          <option value="design">Design</option>
+          <option value="product">Product</option>
+          <option value="marketing">Marketing</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="deadline">Deadline</label>
+      <input type="text" id="deadline" name="deadline" placeholder="YYYY-MM-DD" />
+      <div class="field-hint">Format: YYYY-MM-DD</div>
+      <!-- BUG: no date format validation, accepts any string -->
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="handleCancel()">Cancel</button>
+
+      <!-- BUG 2: Two save buttons with identical behavior — double submission possible -->
+      <button class="btn-save" id="save-btn" onclick="handleSave()">
+        <span class="spinner" id="spinner"></span>
+        Save project
+      </button>
+      <button class="btn-save-duplicate" id="save-btn-2" onclick="handleSave()">Save project</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // BUG 3: No debounce/guard — rapid clicks fire multiple submissions
+  // BUG 4: No spinner shown during the async "save" operation
+  // BUG 5: Toast stacks without limit — each save adds a new toast
+  // BUG 6: No dirty-state check on cancel (navigates away without warning)
+  // BUG 7: Required field validation never actually blocks submission
+
+  let isSaving = false; // guard exists but is never checked in handleSave
+
+  function updateCharCount() {
+    const val = document.getElementById('project-name').value;
+    document.getElementById('char-count').textContent = `${val.length} / 80`;
+  }
+
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span><span>${message}</span>`;
+    container.appendChild(toast);
+    // BUG 5: Toasts are appended but never removed — they accumulate
+    // setTimeout(() => toast.remove(), 4000); // intentionally commented out
+  }
+
+  function handleSave() {
+    // BUG 7: validation is present but commented out — name can be empty
+    // const name = document.getElementById('project-name').value.trim();
+    // if (!name) {
+    //   document.getElementById('name-error').style.display = 'block';
+    //   return;
+    // }
+
+    // BUG 3: isSaving guard is never actually set/checked
+    // if (isSaving) return;
+    // isSaving = true;
+
+    // BUG 4: Spinner not shown
+    // document.getElementById('spinner').style.display = 'inline-block';
+    // document.getElementById('save-btn').disabled = true;
+
+    // Simulate async API call
+    setTimeout(() => {
+      showToast('Project saved successfully!', 'success');
+      // isSaving = false;
+      // document.getElementById('spinner').style.display = 'none';
+      // document.getElementById('save-btn').disabled = false;
+    }, 600);
+  }
+
+  function handleCancel() {
+    // BUG 6: No check for unsaved changes before navigating
+    window.location.href = '/projects';
+  }
+</script>
+</body>
+</html>

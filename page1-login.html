@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Acme Corp — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text: #1a1916;
+    --muted: #7a7870;
+    --accent: #2d5be3;
+    --danger: #c0392b;
+    --success: #1e8a4a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 44px;
+    width: 420px;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.06);
+  }
+  .logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+  .field { margin-bottom: 18px; }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus { border-color: var(--accent); }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .remember input[type="checkbox"] { width: 15px; height: 15px; }
+  .forgot {
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    margin-bottom: 12px;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-sso {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-sso:hover { background: var(--bg); }
+
+  /* BUG: error message always visible on page load */
+  .error-msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fdf0ee;
+    border: 1px solid #f5c6c0;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--danger);
+    margin-bottom: 20px;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .footer-note {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .footer-note a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">Acme Corp</div>
+  <h1>Welcome back</h1>
+  <p class="subtitle">Sign in to your account to continue.</p>
+
+  <!-- BUG 1: Error message always visible (not conditional) -->
+  <div class="error-msg" id="error-msg">
+    <span>&#9888;</span>
+    <span id="error-text">Session expired. Please sign in again.</span>
+  </div>
+
+  <div class="field">
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" placeholder="you@acme.com" autocomplete="email" />
+  </div>
+
+  <div class="field">
+    <!-- BUG 2: Password field type is "text" instead of "password" -->
+    <label for="password">Password</label>
+    <input type="text" id="password" name="password" placeholder="Enter your password" />
+  </div>
+
+  <div class="row">
+    <!-- BUG 3: Remember me checked by default (security issue) -->
+    <label class="remember">
+      <input type="checkbox" id="remember" checked />
+      Remember me for 30 days
+    </label>
+    <a href="#" class="forgot">Forgot password?</a>
+  </div>
+
+  <!-- BUG 4: Submit button always enabled — no client-side validation disabling it -->
+  <button class="btn-primary" id="login-btn" onclick="handleLogin()">Sign in</button>
+
+  <div class="divider">or</div>
+
+  <!-- BUG 5: SSO button does nothing (no handler, no feedback) -->
+  <button class="btn-sso" id="sso-btn">Continue with SSO</button>
+
+  <div class="footer-note">
+    Don't have an account? <a href="#">Request access</a>
+  </div>
+</div>
+
+<script>
+  // BUG 6: No rate limiting / lockout after repeated failures
+  // BUG 7: No autocomplete="off" on password field (set above intentionally missing)
+  // BUG 8: Error message visible on page load (not reset)
+
+  let loginAttempts = 0;
+
+  function handleLogin() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const errorMsg = document.getElementById('error-msg');
+    const errorText = document.getElementById('error-text');
+
+    // BUG: No validation for empty fields before "submitting"
+    if (email === 'admin@acme.com' && password === 'password123') {
+      errorMsg.style.display = 'none';
+      // Simulate redirect
+      document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:DM Sans,sans-serif;font-size:18px;color:#1a1916">Redirecting to dashboard...</div>';
+      setTimeout(() => {
+        window.location.href = '/dashboard';
+      }, 800);
+    } else {
+      loginAttempts++;
+      errorText.textContent = 'Invalid email or password. Please try again.';
+      errorMsg.style.display = 'flex';
+      // BUG: No lockout even after 10+ failed attempts
+    }
+  }
+
+  // BUG: Error message is shown on page load — should be hidden initially
+  // document.getElementById('error-msg').style.display = 'none'; // intentionally commented out
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Acme Corp — Transactions</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text: #1a1916;
+    --muted: #7a7870;
+    --accent: #2d5be3;
+    --danger: #c0392b;
+    --success: #1e8a4a;
+    --warning: #c07a1a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .nav-user { font-size: 13px; color: var(--muted); }
+  .container { max-width: 1100px; margin: 0 auto; padding: 36px 24px; }
+  .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+  h1 { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+  .subhead { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .search-input {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    width: 240px;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .filter-select {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--bg); }
+  th {
+    padding: 12px 18px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th:hover { color: var(--text); }
+  th .sort-arrow { margin-left: 4px; opacity: 0.35; font-size: 11px; }
+  th.sorted .sort-arrow { opacity: 1; color: var(--accent); }
+  td {
+    padding: 14px 18px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafaf8; }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .status-active { background: #e8f5ee; color: var(--success); }
+  .status-inactive { background: #fdf0ee; color: var(--danger); }
+  .status-pending { background: #fef6e4; color: var(--warning); }
+  .amount-negative { color: var(--danger); font-family: 'DM Mono', monospace; font-size: 13px; }
+  .amount-positive { font-family: 'DM Mono', monospace; font-size: 13px; }
+  .table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .total-amount { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); }
+  .pagination { display: flex; gap: 6px; align-items: center; }
+  .page-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .page-btn:hover { background: var(--bg); }
+  .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Acme Corp</div>
+  <div class="nav-user">Logged in as admin@acme.com</div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Transactions</h1>
+      <p class="subhead">All account transactions for Q1 2024</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input class="search-input" id="search" type="text" placeholder="Search by name or ID..." oninput="filterTable()" />
+    <select class="filter-select" id="status-filter" onchange="filterTable()">
+      <option value="">All statuses</option>
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+      <option value="Pending">Pending</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <!-- BUG 1: Sort is broken — clicking headers re-renders but order never changes correctly -->
+          <th onclick="sortTable('name')" id="th-name">Name <span class="sort-arrow" id="arr-name">↕</span></th>
+          <th onclick="sortTable('status')" id="th-status">Status <span class="sort-arrow" id="arr-status">↕</span></th>
+          <th onclick="sortTable('date')" id="th-date">Date <span class="sort-arrow" id="arr-date">↕</span></th>
+          <th onclick="sortTable('amount')" id="th-amount">Amount <span class="sort-arrow" id="arr-amount">↕</span></th>
+          <th>Reference</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span id="row-count">Showing 0 rows</span>
+      <span class="total-amount" id="total-display">Total: $0.00</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// BUG 2: Dataset contains invalid dates (month 13, Feb 30, etc.)
+// BUG 3: Dataset contains a duplicate row
+// BUG 4: Dataset contains a negative amount
+// BUG 5: Total calculation is wrong (sums raw string values, not parsed floats)
+// BUG 6: No empty state UI when filter returns zero results
+// BUG 7: Sort comparator for dates uses string comparison, not date parsing
+
+const rawData = [
+  { id: 'TXN-001', name: 'Priya Sharma',   status: 'Active',   date: '2024-13-01', amount: '$1,200.00', amountVal: 1200 },
+  { id: 'TXN-002', name: 'Rohan Mehta',    status: 'Active',   date: '2024-02-30', amount: '$-450.00',  amountVal: -450 },  // BUG: negative + invalid date
+  { id: 'TXN-003', name: 'Ananya Kapoor',  status: 'Inactive', date: '2024-01-15', amount: '$500.00',   amountVal: 500 },
+  { id: 'TXN-004', name: 'Priya Sharma',   status: 'Active',   date: '2024-01-10', amount: '$750.00',   amountVal: 750 },   // BUG: duplicate of TXN-001 name
+  { id: 'TXN-005', name: 'Dev Patel',      status: 'Pending',  date: '2024-01-22', amount: '$3,200.00', amountVal: 3200 },
+  { id: 'TXN-006', name: 'Meera Nair',     status: 'Active',   date: '2024-00-05', amount: '$880.00',   amountVal: 880 },   // BUG: month 00
+  { id: 'TXN-007', name: 'Siddharth Rao',  status: 'Inactive', date: '2024-03-45', amount: '$1,100.00', amountVal: 1100 },  // BUG: day 45
+  { id: 'TXN-008', name: 'Kavya Reddy',    status: 'Active',   date: '2024-02-14', amount: '$620.00',   amountVal: 620 },
+];
+
+let currentSort = { col: null, asc: true };
+let displayData = [...rawData];
+
+function renderTable(data) {
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+
+  // BUG 6: No empty state rendered when data is empty
+  data.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-id', row.id);
+    const statusClass = row.status === 'Active' ? 'status-active' : row.status === 'Inactive' ? 'status-inactive' : 'status-pending';
+    const amountClass = row.amountVal < 0 ? 'amount-negative' : 'amount-positive';
+    tr.innerHTML = `
+      <td>${row.name}</td>
+      <td><span class="status-badge ${statusClass}">${row.status}</span></td>
+      <td>${row.date}</td>
+      <td class="${amountClass}">${row.amount}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:13px;color:var(--muted)">${row.id}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('row-count').textContent = `Showing ${data.length} row${data.length !== 1 ? 's' : ''}`;
+
+  // BUG 5: Total computed by concatenating strings, not summing numbers properly
+  const total = data.reduce((sum, r) => {
+    // Intentional bug: parseFloat on formatted currency string sometimes loses data
+    const val = parseFloat(r.amount.replace(/[$,]/g, ''));
+    return sum + (isNaN(val) ? 0 : val);
+  }, 0);
+  // BUG: display shows wrong total because one row's amountVal and amount string are inconsistent
+  document.getElementById('total-display').textContent = `Total: $${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function sortTable(col) {
+  // BUG 1: Sort resets to ascending every time instead of toggling
+  // (missing the toggle logic — always sorts asc)
+  currentSort.asc = true; // BUG: should be `currentSort.col === col ? !currentSort.asc : true`
+  currentSort.col = col;
+
+  displayData.sort((a, b) => {
+    let aVal = a[col === 'amount' ? 'amountVal' : col];
+    let bVal = b[col === 'amount' ? 'amountVal' : col];
+    // BUG 7: Date sort uses string comparison not real date parsing
+    // (works coincidentally for ISO dates but breaks with invalid dates)
+    if (typeof aVal === 'string') aVal = aVal.toLowerCase();
+    if (typeof bVal === 'string') bVal = bVal.toLowerCase();
+    return aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
+  });
+
+  // Reset arrows
+  ['name','status','date','amount'].forEach(c => {
+    const el = document.getElementById('arr-' + c);
+    const th = document.getElementById('th-' + c);
+    if (el) { el.textContent = '↕'; th.classList.remove('sorted'); }
+  });
+  const activeArrow = document.getElementById('arr-' + col);
+  const activeTh = document.getElementById('th-' + col);
+  if (activeArrow) { activeArrow.textContent = currentSort.asc ? '↑' : '↓'; activeTh.classList.add('sorted'); }
+
+  renderTable(displayData);
+}
+
+function filterTable() {
+  const query = document.getElementById('search').value.toLowerCase();
+  const statusFilter = document.getElementById('status-filter').value;
+  displayData = rawData.filter(r => {
+    const matchName = r.name.toLowerCase().includes(query) || r.id.toLowerCase().includes(query);
+    const matchStatus = statusFilter === '' || r.status === statusFilter;
+    return matchName && matchStatus;
+  });
+  renderTable(displayData);
+}
+
+// Initial render
+renderTable(rawData);
+</script>
+</body>
+</html>

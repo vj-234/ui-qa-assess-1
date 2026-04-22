@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Automation Tasks — Selenium JS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text: #1a1916;
+    --muted: #7a7870;
+    --accent: #2d5be3;
+    --danger: #c0392b;
+    --success: #1e8a4a;
+    --warning: #c07a1a;
+    --purple: #4b3bbd;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    background: var(--text);
+    color: #f5f4f0;
+    padding: 40px 48px 36px;
+  }
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7a7870;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    color: #f5f4f0;
+  }
+  header p { font-size: 15px; color: #9a9890; }
+  .stack-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: #c5c3bc;
+    margin-top: 14px;
+    margin-right: 6px;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 40px 24px; }
+
+  .intro-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 36px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .intro-box strong { color: var(--text); font-weight: 500; }
+
+  .task {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .task-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .task-num {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--text);
+    color: #f5f4f0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .task-title { font-size: 16px; font-weight: 500; flex: 1; }
+  .difficulty {
+    font-size: 11px; font-weight: 500; padding: 3px 10px;
+    border-radius: 20px; flex-shrink: 0;
+  }
+  .d-medium { background: #fef6e4; color: var(--warning); }
+  .d-hard { background: #fdf0ee; color: var(--danger); }
+  .d-senior { background: #eeeafe; color: var(--purple); }
+  .task-body { padding: 22px 24px; }
+  .task-desc { font-size: 14px; color: var(--text); margin-bottom: 18px; line-height: 1.7; }
+  .task-desc strong { font-weight: 500; }
+
+  .objectives {
+    margin-bottom: 20px;
+  }
+  .obj-title {
+    font-size: 12px; font-weight: 500; color: var(--muted);
+    letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .obj-list { list-style: none; padding: 0; }
+  .obj-list li {
+    font-size: 13px; color: var(--text);
+    padding: 6px 0 6px 20px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .obj-list li:last-child { border-bottom: none; }
+  .obj-list li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--muted); font-size: 12px;
+  }
+
+  pre {
+    background: #1a1916;
+    color: #c8c4bc;
+    border-radius: var(--radius);
+    padding: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin-bottom: 18px;
+  }
+  .kw { color: #7eb8f7; }
+  .str { color: #98d492; }
+  .cmt { color: #5a5850; font-style: italic; }
+  .fn { color: #f0c87a; }
+  .cls { color: #e8a87c; }
+
+  .probes {
+    background: #fafaf8;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .probes-title {
+    font-size: 12px; font-weight: 500; color: var(--muted);
+    letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .probe-list { list-style: none; padding: 0; }
+  .probe-list li {
+    font-size: 13px; color: var(--muted);
+    padding: 5px 0 5px 18px;
+    position: relative;
+  }
+  .probe-list li::before { content: '?'; position: absolute; left: 0; color: var(--accent); font-size: 11px; font-weight: 500; top: 6px; }
+
+  .section-divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 36px 0 28px;
+  }
+  .section-divider span { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .scoring-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .scoring-table th { padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .scoring-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .scoring-table tr:last-child td { border-bottom: none; }
+  .signal-green { color: var(--success); font-weight: 500; }
+  .signal-red { color: var(--danger); font-weight: 500; }
+
+  @media print {
+    body { background: white; }
+    .container { padding: 20px; }
+    pre { border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Interview · Senior QA/SDET</div>
+  <h1>Automation task sheet</h1>
+  <p>Selenium WebDriver · JavaScript (Node.js) · Mocha/Chai</p>
+  <div style="margin-top:14px">
+    <span class="stack-pill">selenium-webdriver ^4.x</span>
+    <span class="stack-pill">mocha</span>
+    <span class="stack-pill">chai</span>
+    <span class="stack-pill">Node 18+</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="intro-box">
+    <strong>Interviewer instructions.</strong> Give the candidate the task description and the buggy HTML page to open locally. Share the code scaffold only if they are stuck after 5+ minutes. Look for: explicit waits over sleep, selector strategy discussion, POM instincts, and whether they ask clarifying questions about the environment before writing code. Senior candidates should identify automation-hostile patterns (missing data-testid, dynamic content) unprompted.
+  </div>
+
+  <!-- TASK 1 -->
+  <div class="task">
+    <div class="task-header">
+      <div class="task-num">1</div>
+      <div class="task-title">Login — field security + validation (page1-login.html)</div>
+      <span class="difficulty d-medium">Medium</span>
+    </div>
+    <div class="task-body">
+      <p class="task-desc">Open the login page. Write a Selenium test that covers: password field type assertion, empty submission error handling, and successful login redirect. <strong>No Thread.sleep / setTimeout — use explicit waits only.</strong></p>
+
+      <div class="objectives">
+        <div class="obj-title">Test objectives</div>
+        <ul class="obj-list">
+          <li>Assert the password input has <code>type="password"</code> (bug: it's currently <code>type="text"</code>)</li>
+          <li>Submit with empty fields and assert an inline error message appears (not a browser alert)</li>
+          <li>Submit with credentials <code>admin@acme.com / password123</code> and assert the page changes</li>
+          <li>Assert the error message is NOT visible on initial page load (bug: it is currently always visible)</li>
+        </ul>
+      </div>
+
+<pre><span class="kw">const</span> { Builder, By, until } = <span class="fn">require</span>(<span class="str">'selenium-webdriver'</span>);
+<span class="kw">const</span> { expect } = <span class="fn">require</span>(<span class="str">'chai'</span>);
+
+<span class="fn">describe</span>(<span class="str">'Login page'</span>, <span class="kw">function</span> () {
+  <span class="kw">this</span>.timeout(<span class="str">15000</span>);
+  <span class="kw">let</span> driver;
+
+  <span class="fn">before</span>(<span class="kw">async</span> () => {
+    driver = <span class="kw">await new</span> <span class="cls">Builder</span>().<span class="fn">forBrowser</span>(<span class="str">'chrome'</span>).<span class="fn">build</span>();
+  });
+
+  <span class="fn">after</span>(<span class="kw">async</span> () => <span class="kw">await</span> driver.<span class="fn">quit</span>());
+
+  <span class="fn">beforeEach</span>(<span class="kw">async</span> () => {
+    <span class="kw">await</span> driver.<span class="fn">get</span>(<span class="str">'file:///path/to/page1-login.html'</span>);
+  });
+
+  <span class="fn">it</span>(<span class="str">'password field should have type=password'</span>, <span class="kw">async</span> () => {
+    <span class="kw">const</span> pwd = <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'password'</span>));
+    <span class="kw">const</span> type = <span class="kw">await</span> pwd.<span class="fn">getAttribute</span>(<span class="str">'type'</span>);
+    <span class="fn">expect</span>(type).<span class="fn">to</span>.<span class="fn">equal</span>(<span class="str">'password'</span>); <span class="cmt">// BUG: currently 'text'</span>
+  });
+
+  <span class="fn">it</span>(<span class="str">'error message should NOT be visible on page load'</span>, <span class="kw">async</span> () => {
+    <span class="kw">const</span> err = <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'error-msg'</span>));
+    <span class="kw">const</span> displayed = <span class="kw">await</span> err.<span class="fn">isDisplayed</span>();
+    <span class="fn">expect</span>(displayed).<span class="fn">to</span>.<span class="fn">be</span>.<span class="fn">false</span>; <span class="cmt">// BUG: currently always visible</span>
+  });
+
+  <span class="fn">it</span>(<span class="str">'empty submit shows inline error, not browser alert'</span>, <span class="kw">async</span> () => {
+    <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'login-btn'</span>)).<span class="fn">click</span>();
+    <span class="kw">const</span> err = <span class="kw">await</span> driver.<span class="fn">wait</span>(
+      until.<span class="fn">elementIsVisible</span>(driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'error-msg'</span>))), <span class="str">3000</span>
+    );
+    <span class="fn">expect</span>(<span class="kw">await</span> err.<span class="fn">isDisplayed</span>()).<span class="fn">to</span>.<span class="fn">be</span>.<span class="fn">true</span>;
+  });
+
+  <span class="fn">it</span>(<span class="str">'valid credentials trigger redirect'</span>, <span class="kw">async</span> () => {
+    <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'email'</span>)).<span class="fn">sendKeys</span>(<span class="str">'admin@acme.com'</span>);
+    <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'password'</span>)).<span class="fn">sendKeys</span>(<span class="str">'password123'</span>);
+    <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'login-btn'</span>)).<span class="fn">click</span>();
+    <span class="kw">await</span> driver.<span class="fn">wait</span>(until.<span class="fn">titleContains</span>(<span class="str">'dashboard'</span>), <span class="str">5000</span>); <span class="cmt">// or check DOM change</span>
+  });
+});</pre>
+
+      <div class="probes">
+        <div class="probes-title">Probe questions</div>
+        <ul class="probe-list">
+          <li>Why use explicit waits here instead of implicit? What's the risk of mixing both?</li>
+          <li>How would you test the rate-limiting / lockout behaviour?</li>
+          <li>What's your selector strategy — id vs CSS vs XPath? When would you choose each?</li>
+          <li>How would you handle a login page that redirects to a different domain?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 2 -->
+  <div class="task">
+    <div class="task-header">
+      <div class="task-num">2</div>
+      <div class="task-title">Data table — sort integrity + date validation (page2-table.html)</div>
+      <span class="difficulty d-medium">Medium</span>
+    </div>
+    <div class="task-body">
+      <p class="task-desc">Verify column sort toggles correctly (A→Z then Z→A), that no date cell contains an impossible date, and that the displayed total matches the sum of Amount cells. This tests ability to work with dynamic DOM content and write data assertions.</p>
+
+      <div class="objectives">
+        <div class="obj-title">Test objectives</div>
+        <ul class="obj-list">
+          <li>Click Name header → assert rows are sorted A→Z. Click again → assert Z→A (bug: direction never toggles)</li>
+          <li>Read all Date cells and assert no month &gt; 12 and no day &gt; 31 (bug: several invalid dates present)</li>
+          <li>Sum all Amount cells and assert the displayed total matches (bug: total is wrong)</li>
+          <li>Apply the "Inactive" status filter and assert only Inactive rows are visible</li>
+        </ul>
+      </div>
+
+<pre><span class="fn">it</span>(<span class="str">'Name column should sort asc then desc on two clicks'</span>, <span class="kw">async</span> () => {
+  <span class="kw">const</span> <span class="fn">getNames</span> = <span class="kw">async</span> () => {
+    <span class="kw">const</span> cells = <span class="kw">await</span> driver.<span class="fn">findElements</span>(
+      By.<span class="fn">css</span>(<span class="str">'#main-table tbody tr td:first-child'</span>)
+    );
+    <span class="kw">return</span> <span class="cls">Promise</span>.<span class="fn">all</span>(cells.<span class="fn">map</span>(c => c.<span class="fn">getText</span>()));
+  };
+
+  <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'th-name'</span>)).<span class="fn">click</span>();
+  <span class="kw">const</span> asc = <span class="kw">await</span> <span class="fn">getNames</span>();
+  <span class="fn">expect</span>(asc).<span class="fn">to</span>.<span class="fn">deep</span>.<span class="fn">equal</span>([...asc].<span class="fn">sort</span>()); <span class="cmt">// ascending</span>
+
+  <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'th-name'</span>)).<span class="fn">click</span>();
+  <span class="kw">const</span> desc = <span class="kw">await</span> <span class="fn">getNames</span>();
+  <span class="fn">expect</span>(desc).<span class="fn">to</span>.<span class="fn">deep</span>.<span class="fn">equal</span>([...desc].<span class="fn">sort</span>().<span class="fn">reverse</span>()); <span class="cmt">// BUG: direction never changes</span>
+});
+
+<span class="fn">it</span>(<span class="str">'date cells should contain valid calendar dates'</span>, <span class="kw">async</span> () => {
+  <span class="kw">const</span> dateCells = <span class="kw">await</span> driver.<span class="fn">findElements</span>(
+    By.<span class="fn">css</span>(<span class="str">'#main-table tbody td:nth-child(3)'</span>)
+  );
+  <span class="kw">for</span> (<span class="kw">const</span> cell <span class="kw">of</span> dateCells) {
+    <span class="kw">const</span> text = <span class="kw">await</span> cell.<span class="fn">getText</span>();
+    <span class="kw">const</span> [, month, day] = text.<span class="fn">split</span>(<span class="str">'-'</span>).<span class="fn">map</span>(Number);
+    <span class="fn">expect</span>(month, `Invalid month in "${text}"`).<span class="fn">to</span>.<span class="fn">be</span>.<span class="fn">within</span>(<span class="str">1</span>, <span class="str">12</span>);
+    <span class="fn">expect</span>(day,   `Invalid day in "${text}"`).<span class="fn">to</span>.<span class="fn">be</span>.<span class="fn">within</span>(<span class="str">1</span>, <span class="str">31</span>);
+  }
+});</pre>
+
+      <div class="probes">
+        <div class="probes-title">Probe questions</div>
+        <ul class="probe-list">
+          <li>How do you handle stale element references when the table re-renders after sorting?</li>
+          <li>How would you make this test data-independent (not rely on hardcoded row count)?</li>
+          <li>What would you do if the table had 10,000 rows with virtual scrolling?</li>
+          <li>How would you test pagination without hitting a real backend?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 3 -->
+  <div class="task">
+    <div class="task-header">
+      <div class="task-num">3</div>
+      <div class="task-title">Async form — double submit + toast count (page3-form.html)</div>
+      <span class="difficulty d-hard">Hard</span>
+    </div>
+    <div class="task-body">
+      <p class="task-desc">This form has two identical Save buttons and no debounce protection. Rapid clicking causes multiple submissions and stacked toasts. Write tests that catch both issues, and assert the submit button becomes disabled during an in-flight request.</p>
+
+      <div class="objectives">
+        <div class="obj-title">Test objectives</div>
+        <ul class="obj-list">
+          <li>Rapid-click Save twice and assert only ONE toast appears (bug: toasts stack indefinitely)</li>
+          <li>Assert exactly ONE save button exists in the form (bug: two identical buttons present)</li>
+          <li>Assert Save button is disabled while the async request is in-flight (bug: it stays enabled)</li>
+          <li>Submit with an empty project name and assert the form is blocked (bug: validation not enforced)</li>
+        </ul>
+      </div>
+
+<pre><span class="kw">const</span> { Key, Actions } = <span class="fn">require</span>(<span class="str">'selenium-webdriver'</span>);
+
+<span class="fn">it</span>(<span class="str">'only one toast should appear after rapid double-click'</span>, <span class="kw">async</span> () => {
+  <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'project-name'</span>)).<span class="fn">sendKeys</span>(<span class="str">'Test Project'</span>);
+  <span class="kw">const</span> btn = <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'save-btn'</span>));
+
+  <span class="cmt">// Double-click via Actions API</span>
+  <span class="kw">await new</span> <span class="cls">Actions</span>(driver).<span class="fn">doubleClick</span>(btn).<span class="fn">perform</span>();
+
+  <span class="cmt">// Wait for at least one toast to appear</span>
+  <span class="kw">await</span> driver.<span class="fn">wait</span>(
+    until.<span class="fn">elementLocated</span>(By.<span class="fn">css</span>(<span class="str">'.toast'</span>)), <span class="str">3000</span>
+  );
+
+  <span class="cmt">// Allow a short settle window then count</span>
+  <span class="kw">await</span> driver.<span class="fn">sleep</span>(<span class="str">800</span>); <span class="cmt">// acceptable here — waiting for stacked toasts to appear</span>
+  <span class="kw">const</span> toasts = <span class="kw">await</span> driver.<span class="fn">findElements</span>(By.<span class="fn">css</span>(<span class="str">'.toast'</span>));
+  <span class="fn">expect</span>(toasts.length).<span class="fn">to</span>.<span class="fn">equal</span>(<span class="str">1</span>); <span class="cmt">// BUG: currently 2+</span>
+});
+
+<span class="fn">it</span>(<span class="str">'should be exactly one save button'</span>, <span class="kw">async</span> () => {
+  <span class="kw">const</span> saveBtns = <span class="kw">await</span> driver.<span class="fn">findElements</span>(
+    By.<span class="fn">css</span>(<span class="str">'button.btn-save, button.btn-save-duplicate'</span>)
+  );
+  <span class="fn">expect</span>(saveBtns.length).<span class="fn">to</span>.<span class="fn">equal</span>(<span class="str">1</span>); <span class="cmt">// BUG: currently 2</span>
+});</pre>
+
+      <div class="probes">
+        <div class="probes-title">Probe questions</div>
+        <ul class="probe-list">
+          <li>When is it acceptable to use <code>driver.sleep()</code> in a test? What are the alternatives?</li>
+          <li>How would you test debounce specifically — i.e. that rapid typing only fires one API call?</li>
+          <li>How would you intercept the network request to verify only one POST was sent?</li>
+          <li>How do you test a dirty-state warning dialog when the user tries to leave the form?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 4 -->
+  <div class="task">
+    <div class="task-header">
+      <div class="task-num">4</div>
+      <div class="task-title">RBAC dashboard — viewer cannot access admin actions (page4-dashboard.html)</div>
+      <span class="difficulty d-senior">Senior only</span>
+    </div>
+    <div class="task-body">
+      <p class="task-desc">The dashboard shows a "Delete all records" button to a Viewer-role user. This is a P0 security bug. Write a test that asserts the Danger Zone section is not visible (or all buttons are disabled) for the Viewer role. Then discuss how you would validate RBAC at the API layer too.</p>
+
+      <div class="objectives">
+        <div class="obj-title">Test objectives</div>
+        <ul class="obj-list">
+          <li>Assert the <code>#danger-zone</code> element is either absent from the DOM or not displayed for the Viewer role</li>
+          <li>Assert <code>#delete-all-btn</code> is not enabled and has <code>aria-disabled="true"</code> if present in DOM</li>
+          <li>Assert the <code>NaN</code> metric value is not shown in the Active users card</li>
+          <li>(Discuss) How you would write an API-layer test to assert DELETE /api/records returns 403 for the Viewer role</li>
+        </ul>
+      </div>
+
+<pre><span class="fn">it</span>(<span class="str">'viewer role should not see the danger zone'</span>, <span class="kw">async</span> () => {
+  <span class="cmt">// In a real setup: login as viewer, navigate to dashboard</span>
+  <span class="kw">await</span> driver.<span class="fn">get</span>(<span class="str">'file:///path/to/page4-dashboard.html'</span>);
+
+  <span class="kw">const</span> dangerZones = <span class="kw">await</span> driver.<span class="fn">findElements</span>(By.<span class="fn">id</span>(<span class="str">'danger-zone'</span>));
+
+  <span class="kw">if</span> (dangerZones.length > <span class="str">0</span>) {
+    <span class="cmt">// Element in DOM — must be hidden or all buttons disabled</span>
+    <span class="kw">const</span> zone = dangerZones[<span class="str">0</span>];
+    <span class="kw">const</span> isVisible = <span class="kw">await</span> zone.<span class="fn">isDisplayed</span>();
+    <span class="fn">expect</span>(isVisible, <span class="str">'Danger zone must be hidden for Viewer role'</span>).<span class="fn">to</span>.<span class="fn">be</span>.<span class="fn">false</span>;
+  }
+  <span class="cmt">// else: not in DOM — correct behaviour</span>
+});
+
+<span class="fn">it</span>(<span class="str">'delete button must not be enabled for viewer'</span>, <span class="kw">async</span> () => {
+  <span class="kw">const</span> delBtns = <span class="kw">await</span> driver.<span class="fn">findElements</span>(By.<span class="fn">id</span>(<span class="str">'delete-all-btn'</span>));
+  <span class="kw">if</span> (delBtns.length > <span class="str">0</span>) {
+    <span class="fn">expect</span>(<span class="kw">await</span> delBtns[<span class="str">0</span>].<span class="fn">isEnabled</span>()).<span class="fn">to</span>.<span class="fn">be</span>.<span class="fn">false</span>;
+    <span class="fn">expect</span>(<span class="kw">await</span> delBtns[<span class="str">0</span>].<span class="fn">getAttribute</span>(<span class="str">'aria-disabled'</span>)).<span class="fn">to</span>.<span class="fn">equal</span>(<span class="str">'true'</span>);
+  }
+});
+
+<span class="fn">it</span>(<span class="str">'metrics should not display NaN'</span>, <span class="kw">async</span> () => {
+  <span class="kw">const</span> users = <span class="kw">await</span> driver.<span class="fn">findElement</span>(By.<span class="fn">id</span>(<span class="str">'metric-users'</span>));
+  <span class="kw">const</span> text = <span class="kw">await</span> users.<span class="fn">getText</span>();
+  <span class="fn">expect</span>(text).<span class="fn">to</span>.<span class="fn">not</span>.<span class="fn">include</span>(<span class="str">'NaN'</span>); <span class="cmt">// BUG: currently shows NaN</span>
+});</pre>
+
+      <div class="probes">
+        <div class="probes-title">Probe questions</div>
+        <ul class="probe-list">
+          <li>Why should you also test RBAC at the API layer, not just the UI layer?</li>
+          <li>What's the difference between a button being hidden, disabled, and aria-disabled?</li>
+          <li>How would you parameterise this test to run for all roles (viewer, editor, admin)?</li>
+          <li>The XSS vector on this page is in the project name cell rendered via innerHTML — how would you write a test for that?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 5 -->
+  <div class="task">
+    <div class="task-header">
+      <div class="task-num">5</div>
+      <div class="task-title">Architecture question — visual regression + framework design</div>
+      <span class="difficulty d-senior">Senior only</span>
+    </div>
+    <div class="task-body">
+      <p class="task-desc">No hands-on coding. Give the candidate 5 minutes to think, then discuss. This tests whether they think at the system level, not just the test level.</p>
+
+      <div class="objectives">
+        <div class="obj-title">Discussion prompts</div>
+        <ul class="obj-list">
+          <li>How would you set up a visual regression suite for these 4 pages? (baseline, diff threshold, CI integration)</li>
+          <li>How do you handle dynamic content — timestamps, usernames, loading states — in visual tests?</li>
+          <li>Your Selenium suite takes 40 minutes to run in CI. The team needs feedback in 8 minutes. What's your strategy?</li>
+          <li>Walk me through the Page Object Model structure you'd use for these 4 pages. What lives in a BasePage?</li>
+        </ul>
+      </div>
+
+<pre><span class="cmt">// Expected POM sketch — what a senior candidate should outline:</span>
+
+<span class="cmt">// BasePage.js</span>
+<span class="kw">class</span> <span class="cls">BasePage</span> {
+  <span class="fn">constructor</span>(driver) { <span class="kw">this</span>.driver = driver; }
+  <span class="kw">async</span> <span class="fn">waitForElement</span>(locator, timeout = <span class="str">5000</span>) {
+    <span class="kw">return</span> <span class="kw">await</span> <span class="kw">this</span>.driver.<span class="fn">wait</span>(until.<span class="fn">elementLocated</span>(locator), timeout);
+  }
+  <span class="kw">async</span> <span class="fn">isVisible</span>(locator) { <span class="cmt">/* ... */</span> }
+  <span class="kw">async</span> <span class="fn">getText</span>(locator) { <span class="cmt">/* ... */</span> }
+}
+
+<span class="cmt">// LoginPage.js</span>
+<span class="kw">class</span> <span class="cls">LoginPage</span> <span class="kw">extends</span> <span class="cls">BasePage</span> {
+  <span class="fn">get</span> <span class="fn">emailInput</span>()    { <span class="kw">return</span> By.<span class="fn">id</span>(<span class="str">'email'</span>); }
+  <span class="fn">get</span> <span class="fn">passwordInput</span>() { <span class="kw">return</span> By.<span class="fn">id</span>(<span class="str">'password'</span>); }
+  <span class="fn">get</span> <span class="fn">loginBtn</span>()     { <span class="kw">return</span> By.<span class="fn">id</span>(<span class="str">'login-btn'</span>); }
+  <span class="fn">get</span> <span class="fn">errorMsg</span>()     { <span class="kw">return</span> By.<span class="fn">id</span>(<span class="str">'error-msg'</span>); }
+  <span class="kw">async</span> <span class="fn">login</span>(email, pass) {
+    <span class="kw">await</span> (<span class="kw">await</span> <span class="kw">this</span>.<span class="fn">waitForElement</span>(<span class="kw">this</span>.emailInput)).<span class="fn">sendKeys</span>(email);
+    <span class="kw">await</span> (<span class="kw">await</span> <span class="kw">this</span>.<span class="fn">waitForElement</span>(<span class="kw">this</span>.passwordInput)).<span class="fn">sendKeys</span>(pass);
+    <span class="kw">await</span> (<span class="kw">await</span> <span class="kw">this</span>.<span class="fn">waitForElement</span>(<span class="kw">this</span>.loginBtn)).<span class="fn">click</span>();
+  }
+}</pre>
+
+      <div class="probes">
+        <div class="probes-title">Probe questions</div>
+        <ul class="probe-list">
+          <li>When would you NOT use POM? Are there cases where it adds overhead without value?</li>
+          <li>How do you keep your test data isolated when tests run in parallel?</li>
+          <li>Describe a time you deleted a large chunk of UI tests and replaced them with something lower in the stack.</li>
+          <li>What quality metrics do you report to stakeholders, and which do you think are misleading?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span>Scoring signals</span></div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:24px">
+    <table class="scoring-table">
+      <thead>
+        <tr>
+          <th style="width:30%">Behaviour observed</th>
+          <th style="width:35%">Strong hire signal</th>
+          <th style="width:35%">Concern signal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Wait strategy</td>
+          <td class="signal-green">Uses explicit waits, explains why implicit waits are risky</td>
+          <td class="signal-red">Uses driver.sleep() without justification</td>
+        </tr>
+        <tr>
+          <td>Selector choice</td>
+          <td class="signal-green">Prefers id/data-testid; questions missing stable selectors on the page</td>
+          <td class="signal-red">Writes fragile XPath like <code>//div[3]/span[2]</code> without comment</td>
+        </tr>
+        <tr>
+          <td>RBAC bug (page 4)</td>
+          <td class="signal-green">Flags as P0 security issue; proposes API-layer test too</td>
+          <td class="signal-red">Treats it as a cosmetic "button showing in wrong place"</td>
+        </tr>
+        <tr>
+          <td>POM instinct</td>
+          <td class="signal-green">Proposes extracting selectors to page objects unprompted</td>
+          <td class="signal-red">Puts all selectors inline in test methods</td>
+        </tr>
+        <tr>
+          <td>NaN/XSS bugs</td>
+          <td class="signal-green">Identifies NaN as a broken calculation and XSS as a security issue</td>
+          <td class="signal-red">Notes NaN as a "display issue" only; misses XSS entirely</td>
+        </tr>
+        <tr>
+          <td>Asking questions</td>
+          <td class="signal-green">Asks about test environment, CI setup, and data management before writing code</td>
+          <td class="signal-red">Dives into code immediately without clarifying constraints</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
